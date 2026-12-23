@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@theme {
+  --font-script: "Pinyon Script", cursive;
+  --font-serif: "EB Garamond", Georgia, serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --color-burgundy-950: #1A0409;
+  --color-burgundy-900: #2A0810;
+  --color-burgundy-800: #3D0E19;
+  --color-burgundy-700: #5B1422;
+  --color-burgundy-600: #7A1E2C;
+  --color-champagne: #C2A88C;
+  --color-champagne-light: #E7D5C0;
+  --color-seal-ink: #E7B7A0;
+  --color-ivory: #F7F3EC;
+  --color-ink: #2B0B12;
+  --color-wine-muted: #7A5E62;
+}
+
+:root {
+  --theme-bg: #2A0810;
+  --theme-primary: #7A1E2C;
+  --theme-accent: #C2A88C;
+  --theme-surface: #F7F3EC;
+  --theme-text: #2B0B12;
+  --theme-muted: #7A5E62;
+  --theme-seal-ink: #E7B7A0;
+}
+
+@layer base {
+  html {
+    scroll-behavior: auto;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: var(--font-serif);
+    background-color: var(--theme-bg);
+    color: var(--theme-surface);
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100dvh;
+  }
+}
+
+/* Hide scrollbars cleanly inside desktop phone frame while preserving smooth scroll */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ensure Lenis internal content wrapper always fills 100% of the phone screen height */
+.lenis-phone {
+  container-type: size;
+}
+.lenis-phone > div {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Subtle metallic highlight for the desktop phone frame */
+.phone-frame-shadow {
+  box-shadow:
+    0 30px 75px -15px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(194, 168, 140, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Soft botanical breathing sway */
+@keyframes gentle-sway {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(1.6deg) translateY(-3px);
+  }
+}
+
+.animate-sway {
+  animation: gentle-sway 7s ease-in-out infinite;
+}
+
+.animate-sway-reverse {
+  animation: gentle-sway 8.5s ease-in-out infinite reverse;
+}
+
+/* Embossed foil text look for the wax seal monogram */
+.seal-emboss {
+  color: #E7B7A0;
+  text-shadow:
+    0 1px 1px rgba(255, 232, 218, 0.35),
+    0 -1px 2px rgba(42, 8, 16, 0.85);
+}
