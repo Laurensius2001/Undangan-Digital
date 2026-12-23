@@ -121,7 +121,7 @@ export default function ClosingSection() {
   return (
     <footer
       ref={footerRef}
-      className="relative flex min-h-[730px] w-full flex-col items-center justify-end overflow-hidden px-2 pt-24 pb-10 text-center select-none"
+      className="relative flex min-h-[750px] w-full flex-col items-center justify-end overflow-hidden px-2 pt-28 pb-0 text-center select-none"
     >
       {/* Crushed Burgundy Velvet Backdrop (bookending the Cover Screen) */}
       <img
@@ -150,7 +150,7 @@ export default function ClosingSection() {
       />
 
       {/* Closing Envelope & Rising Ornate Velvet-Gold Oval Card Assembly */}
-      <div className="relative z-20 mt-auto flex w-[106%] max-w-[405px] items-center justify-center">
+      <div className="relative z-20 mt-auto flex w-[106%] max-w-[405px] translate-y-4 items-center justify-center">
         {/* Layer A: Open Envelope Velvet Cavity Back (pixel-aligned: bottom 1.9%, width 144.8%) */}
         <img
           ref={openInteriorRef}
