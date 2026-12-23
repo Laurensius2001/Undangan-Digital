@@ -4,12 +4,10 @@ import { Pause, Play, Repeat, SkipBack, SkipForward } from 'lucide-react'
 import { ASSETS, WEDDING_DATA } from '../data/weddingData'
 
 /**
- * Exact frame-for-frame choreography matching the Tirai Ranum mockup:
- * 1. Click -> header, footer, wax seal, and both cover florals fade out cleanly as envelope glides gently down.
- * 2. Top V-flap folds cleanly up (seamless scaleY fold with zero gap), revealing dark velvet cavity & peeking lace edge.
- * 3. Blank ivory lace doily glides high out of the clipped envelope pocket (no text yet).
- * 4. Whole envelope + blank doily zooms deeply into the warm ivory (#F7F3EC) center of the doily until the screen becomes pure ivory paper.
- * 5. Pure ivory veil dissolves smoothly into Section 1 scaling softly into place, followed by QS. Ar-Rum: 21 verse fading in.
+ * Smooth bottom-up initial cover entrance + seamless frame-accurate envelope opening -> zero-jump Section 1 handoff:
+ * - First load: cover starts hidden (opacity-0) so there is ZERO flash; header, florals, envelope, and footer glide smoothly upward from below.
+ * - On click: header, footer, wax seal, and florals fade -> envelope lowers -> seamless V-flap fold -> single unbroken doily rise ->
+ *   zoom into warm ivory paper -> ivory dissolves straight onto Section 1 sitting at its EXACT final coordinates (0px shift, zero blink!).
  */
 export default function OpeningEnvelopeStage({
   guestName,
@@ -63,36 +61,70 @@ export default function OpeningEnvelopeStage({
     return () => window.clearInterval(interval)
   }, [isPlaying, loopEnabled])
 
-  // Gentle Cover entrance on initial load
+  // Smooth staggered bottom-up entrance on initial page load (zero flash!)
   useLayoutEffect(() => {
     if (phase !== 'closed') return
     const ctx = gsap.context(() => {
-      gsap.fromTo(
+      const tl = gsap.timeline({ defaults: { force3D: true } })
+
+      tl.fromTo(
         headerRef.current,
-        { opacity: 0, y: -12 },
-        { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.95, ease: 'power3.out' },
+        0.12
       )
-      gsap.fromTo(
-        cameraGroupRef.current,
-        { opacity: 0, scale: 0.95 },
-        { opacity: 1, scale: 1, duration: 0.85, delay: 0.1, ease: 'power3.out' }
-      )
-      gsap.fromTo(
-        footerRef.current,
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.8, delay: 0.2, ease: 'power2.out' }
-      )
+        .fromTo(
+          [coverFloralLeftRef.current, coverFloralRightRef.current],
+          { opacity: 0, y: 34 },
+          {
+            opacity: 0.95,
+            y: 0,
+            duration: 1.0,
+            stagger: 0.1,
+            ease: 'power3.out',
+          },
+          0.24
+        )
+        .fromTo(
+          cameraGroupRef.current,
+          { opacity: 0, y: 40, scale: 0.96 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 1.05,
+            ease: 'power3.out',
+          },
+          0.32
+        )
+        .fromTo(
+          footerRef.current,
+          { opacity: 0, y: 26 },
+          { opacity: 1, y: 0, duration: 0.95, ease: 'power3.out' },
+          0.48
+        )
     }, rootRef)
 
     return () => ctx.revert()
   }, [phase])
 
-  // Master Choreography matching mocup.mp4
+  // Master Opening Choreography -> lands at EXACT natural CSS state of Section 1 (0px jump, zero blink!)
   useLayoutEffect(() => {
     if (phase !== 'opening') return
 
     const ctx = gsap.context(() => {
-      // Pre-set starting transforms for open layers (aligned pixel-exact to closed envelope crease & bottom)
+      // Ensure cover elements stay visible at the start of opening (since phase='closed' cleanup reverted them)
+      gsap.set([headerRef.current, footerRef.current, cameraGroupRef.current], {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+      })
+      gsap.set([coverFloralLeftRef.current, coverFloralRightRef.current], {
+        opacity: 0.95,
+        y: 0,
+      })
+
+      // Pre-set starting transforms for open envelope layers (pixel-aligned)
       gsap.set([openInteriorRef.current, openPocketRef.current], { opacity: 0 })
       gsap.set(openFlapRef.current, {
         opacity: 0,
@@ -103,7 +135,6 @@ export default function OpeningEnvelopeStage({
         scaleY: 1,
         transformOrigin: '50% 16.6%',
       })
-      // Blank doily starts hidden low inside the clipped pocket slot
       gsap.set(blankDoilyRef.current, {
         opacity: 0,
         y: 215,
@@ -111,7 +142,7 @@ export default function OpeningEnvelopeStage({
       })
       gsap.set(ivoryVeilRef.current, { opacity: 0 })
 
-      // Section 1 starts cleanly hidden & scaled down underneath the ivory veil
+      // Section 1 sits at its EXACT final layout coordinates underneath the cover/ivory veil
       gsap.set(openedContainerRef.current, { opacity: 0 })
       gsap.set(showInGroupRef.current, { scale: 0.84, y: 18 })
       gsap.set([openedFloralLeftRef.current, openedFloralRightRef.current], {
@@ -131,7 +162,7 @@ export default function OpeningEnvelopeStage({
         },
       })
 
-      // STAGE 1 (0.00s – 0.55s): Header, Footer, Wax Seal & BOTH Florals fade out cleanly; envelope lowers slightly
+      // STAGE 1 (0.00s – 0.55s): Header, Footer, Wax Seal & Florals fade cleanly; envelope lowers slightly
       tl.to(
         [
           headerRef.current,
@@ -153,7 +184,7 @@ export default function OpeningEnvelopeStage({
           0.06
         )
 
-        // STAGE 2 (0.48s – 1.24s): Single unbroken smooth V-flap swing (sine.in -> sine.out) aligned at 0px seam!
+        // STAGE 2 (0.48s – 1.24s): Single unbroken smooth V-flap swing (sine.in -> sine.out)
         .to(
           openInteriorRef.current,
           { opacity: 1, duration: 0.16, ease: 'none' },
@@ -181,7 +212,8 @@ export default function OpeningEnvelopeStage({
           { scaleY: 1, duration: 0.44, ease: 'sine.out' },
           0.83
         )
-        // STAGE 3 (0.94s – 2.28s): ONE single unbroken silky glide of the Blank Lace Doily out of the pocket (zero mid-rise pause!)
+
+        // STAGE 3 (0.94s – 2.28s): ONE single unbroken silky glide of Blank Lace Doily out of pocket
         .to(
           blankDoilyRef.current,
           { opacity: 1, duration: 0.22, ease: 'power1.out' },
@@ -198,7 +230,7 @@ export default function OpeningEnvelopeStage({
           0.94
         )
 
-        // STAGE 4 (2.38s – 3.38s): Zoom deeply INTO the ivory center of the lace doily until screen is pure warm ivory (#F7F3EC)
+        // STAGE 4 (2.38s – 3.38s): Zoom deeply INTO the warm ivory center (#F7F3EC) of the lace doily
         .to(
           cameraGroupRef.current,
           {
@@ -219,11 +251,11 @@ export default function OpeningEnvelopeStage({
           3.02
         )
 
-        // STAGE 5 (3.42s): Cleanly hide cover behind the solid ivory paper screen -> zero ghost overlap!
+        // STAGE 5 (3.42s): Swap cover out cleanly behind opaque ivory veil -> zero ghosting
         .set(coverOverlayRef.current, { opacity: 0, pointerEvents: 'none' }, 3.42)
         .set(openedContainerRef.current, { opacity: 1 }, 3.42)
 
-        // STAGE 6 (3.58s – 4.55s): Pure ivory veil dissolves smoothly revealing Section 1 growing softly from small -> full size
+        // STAGE 6 (3.58s – 4.55s): Pure ivory veil dissolves revealing Section 1 growing smoothly into its EXACT resting spot
         .to(
           ivoryVeilRef.current,
           {
@@ -265,7 +297,7 @@ export default function OpeningEnvelopeStage({
           3.85
         )
 
-        // STAGE 7 (4.15s – 5.05s): AFTER show-in settles, verse text & QS. AR-RUM: 21 fade in softly!
+        // STAGE 7 (4.15s – 5.05s): Verse text & QS. AR-RUM: 21 reveal softly on the doily
         .to(
           verseTextRef.current,
           {
@@ -296,17 +328,17 @@ export default function OpeningEnvelopeStage({
       ref={rootRef}
       id="hero"
       className={`relative flex w-full flex-col items-center justify-center overflow-hidden px-4 text-center select-none ${
-        showCoverLayer
+        isClosed
           ? 'h-dvh max-h-dvh lg:h-[100cqh] lg:max-h-[100cqh]'
-          : 'min-h-dvh lg:min-h-[100cqh] pt-8 pb-8'
+          : 'min-h-dvh lg:min-h-[100cqh] py-6 sm:py-8'
       }`}
     >
-      {/* ==================== UNDERNEATH: SECTION 1 (OPEN ENVELOPE + DOILY VERSE + MUSIC PLAYER) ==================== */}
+      {/* ==================== UNDERNEATH: SECTION 1 (EXACT IDENTICAL GEOMETRY in 'opening' & 'opened' -> 0px JUMP!) ==================== */}
       <div
         ref={openedContainerRef}
-        className={`flex w-full flex-col items-center justify-center ${
-          showCoverLayer ? 'absolute inset-0 px-4' : 'relative'
-        } ${isClosed ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+        className={`relative w-full flex-col items-center justify-center ${
+          isClosed ? 'hidden' : 'flex'
+        }`}
       >
         {/* Top-Left Burgundy Floral Spray */}
         <img
@@ -314,9 +346,7 @@ export default function OpeningEnvelopeStage({
           src={ASSETS.floralCascadeImg}
           alt=""
           aria-hidden="true"
-          className={`animate-sway pointer-events-none absolute -top-10 -left-10 z-30 w-36 rotate-[-6deg] drop-shadow-[0_12px_20px_rgba(0,0,0,0.58)] will-change-transform ${
-            isClosed ? 'opacity-0' : 'opacity-95'
-          }`}
+          className="animate-sway pointer-events-none absolute -top-10 -left-10 z-30 w-36 rotate-[-6deg] opacity-95 drop-shadow-[0_12px_20px_rgba(0,0,0,0.58)] will-change-transform"
         />
 
         {/* Bottom-Right Burgundy Floral Spray overlapping right corner of envelope */}
@@ -325,18 +355,16 @@ export default function OpeningEnvelopeStage({
           src={ASSETS.floralCascadeImg}
           alt=""
           aria-hidden="true"
-          className={`animate-sway-reverse pointer-events-none absolute bottom-[125px] -right-10 z-30 w-38 -scale-x-100 rotate-[4deg] drop-shadow-[0_12px_20px_rgba(0,0,0,0.58)] will-change-transform ${
-            isClosed ? 'opacity-0' : 'opacity-95'
-          }`}
+          className="animate-sway-reverse pointer-events-none absolute bottom-[118px] sm:bottom-[125px] -right-10 z-30 w-38 -scale-x-100 rotate-[4deg] opacity-95 drop-shadow-[0_12px_20px_rgba(0,0,0,0.58)] will-change-transform"
         />
 
-        {/* Section 1 Show-In Assembly */}
+        {/* Section 1 Show-In Assembly (compact-friendly so even iPhone Safari fits 1 screen cleanly) */}
         <div
           ref={showInGroupRef}
-          className="relative z-10 flex h-[545px] w-full max-w-[340px] flex-col items-center justify-end will-change-transform"
+          className="relative z-10 flex h-[485px] sm:h-[545px] w-full max-w-[340px] flex-col items-center justify-end will-change-transform"
         >
           {/* Open Envelope Back */}
-          <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 w-[560px] max-w-[165%] -translate-x-1/2">
+          <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 w-[520px] sm:w-[560px] max-w-[162%] sm:max-w-[165%] -translate-x-1/2">
             <img
               src={ASSETS.envelopeOpenImg}
               alt="Amplop Terbuka"
@@ -345,22 +373,22 @@ export default function OpeningEnvelopeStage({
           </div>
 
           {/* Lace Doily Oval resting cleanly above the burgundy V-cavity */}
-          <div className="relative z-20 mb-[165px] w-[278px] sm:w-[288px]">
+          <div className="relative z-20 mb-[148px] sm:mb-[165px] w-[252px] sm:w-[285px]">
             <img
               src={ASSETS.laceDoilyImg}
               alt="Kartu Doily Ayat"
               className="w-full drop-shadow-[0_12px_22px_rgba(0,0,0,0.48)]"
             />
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-[60px] py-14 text-center text-[#2B0B12]">
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-[54px] sm:px-[60px] py-12 sm:py-14 text-center text-[#2B0B12]">
               <p
                 ref={verseTextRef}
-                className="max-w-[158px] font-serif text-[11.5px] leading-[1.6] italic text-[#2B0B12]/90"
+                className="max-w-[144px] sm:max-w-[158px] font-serif text-[10.8px] sm:text-[11.5px] leading-[1.58] italic text-[#2B0B12]/90"
               >
                 &ldquo;{WEDDING_DATA.verse.text}&rdquo;
               </p>
               <p
                 ref={verseSourceRef}
-                className="mt-3 font-serif text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#2B0B12]"
+                className="mt-2.5 sm:mt-3 font-serif text-[9px] sm:text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#2B0B12]"
               >
                 {WEDDING_DATA.verse.source}
               </p>
@@ -373,7 +401,7 @@ export default function OpeningEnvelopeStage({
               clipPath:
                 'polygon(21% 46%, 41.5% 61.8%, 58.5% 61.8%, 79% 46%, 79% 92%, 21% 92%)',
             }}
-            className="pointer-events-none absolute bottom-0 left-1/2 z-[25] w-[560px] max-w-[165%] -translate-x-1/2"
+            className="pointer-events-none absolute bottom-0 left-1/2 z-[25] w-[520px] sm:w-[560px] max-w-[162%] sm:max-w-[165%] -translate-x-1/2"
           >
             <img
               src={ASSETS.envelopeOpenImg}
@@ -387,7 +415,7 @@ export default function OpeningEnvelopeStage({
         {/* Inline Music Player */}
         <div
           ref={musicPlayerRef}
-          className="relative z-10 mt-5 flex w-full max-w-[290px] flex-col items-center px-4"
+          className="relative z-10 mt-4 sm:mt-5 flex w-full max-w-[290px] flex-col items-center px-4"
         >
           <input
             type="range"
@@ -463,7 +491,7 @@ export default function OpeningEnvelopeStage({
       {showCoverLayer && (
         <div
           ref={coverOverlayRef}
-          className="absolute inset-0 z-40 overflow-hidden will-change-[opacity]"
+          className="absolute inset-x-0 top-0 z-40 h-dvh lg:h-[100cqh] overflow-hidden will-change-[opacity]"
         >
           {/* Crushed Burgundy Velvet Background */}
           <img
@@ -483,28 +511,28 @@ export default function OpeningEnvelopeStage({
             }}
           />
 
-          {/* Left Cascading Floral (behind envelope) */}
+          {/* Left Cascading Floral (starts opacity-0 -> glides up smoothly on first load) */}
           <img
             ref={coverFloralLeftRef}
             src={ASSETS.floralCascadeImg}
             alt=""
             aria-hidden="true"
-            className="animate-sway pointer-events-none absolute top-[26%] -left-7 z-[12] w-36 opacity-95 drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)]"
+            className="animate-sway pointer-events-none absolute top-[26%] -left-7 z-[12] w-36 opacity-0 drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)] will-change-transform"
           />
 
-          {/* Right Cascading Floral (bottom-right) */}
+          {/* Right Cascading Floral (starts opacity-0 -> glides up smoothly on first load) */}
           <img
             ref={coverFloralRightRef}
             src={ASSETS.floralCascadeImg}
             alt=""
             aria-hidden="true"
-            className="animate-sway-reverse pointer-events-none absolute -bottom-4 -right-6 z-[12] w-40 -scale-x-100 rotate-[4deg] opacity-95 drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)]"
+            className="animate-sway-reverse pointer-events-none absolute -bottom-4 -right-6 z-[12] w-40 -scale-x-100 rotate-[4deg] opacity-0 drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)] will-change-transform"
           />
 
-          {/* Header */}
+          {/* Header (starts opacity-0 -> glides up smoothly on first load) */}
           <header
             ref={headerRef}
-            className="pointer-events-none absolute inset-x-0 top-[6.5%] sm:top-[8.5%] z-30 flex flex-col items-center px-5"
+            className="pointer-events-none absolute inset-x-0 top-[6.5%] sm:top-[8.5%] z-30 flex flex-col items-center px-5 opacity-0 will-change-transform"
           >
             <p className="font-script text-[32px] sm:text-[35px] leading-none text-[#F7F3EC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
               We&apos;re
@@ -519,7 +547,7 @@ export default function OpeningEnvelopeStage({
             </h1>
           </header>
 
-          {/* CAMERA GROUP: Lowers -> Seamless Flap Fold -> Blank Doily Slides High Out -> Zooms INTO Ivory Center */}
+          {/* CAMERA GROUP (starts opacity-0 -> rises smoothly from below on first load) */}
           <div className="absolute top-[50%] left-1/2 z-20 w-[88%] max-w-[335px] -translate-x-1/2 -translate-y-1/2">
             <div
               ref={cameraGroupRef}
@@ -533,7 +561,7 @@ export default function OpeningEnvelopeStage({
                   onStartOpen()
                 }
               }}
-              className={`group relative flex w-full items-center justify-center will-change-transform focus:outline-none ${
+              className={`group relative flex w-full items-center justify-center opacity-0 will-change-transform focus:outline-none ${
                 isClosed ? 'cursor-pointer' : 'pointer-events-none'
               }`}
             >
@@ -549,7 +577,7 @@ export default function OpeningEnvelopeStage({
                 className="pointer-events-none absolute bottom-[1.9%] left-1/2 z-10 w-[144.8%] max-w-none -translate-x-1/2 opacity-0"
               />
 
-              {/* Layer B: Open Envelope Unfolding Velvet-and-Lace Top V-Flap (seamless scaleY swing from exact crease 45.6%) */}
+              {/* Layer B: Open Envelope Unfolding Velvet-and-Lace Top V-Flap */}
               <img
                 ref={openFlapRef}
                 src={ASSETS.envelopeOpenImg}
@@ -561,7 +589,7 @@ export default function OpeningEnvelopeStage({
                 className="pointer-events-none absolute bottom-[1.9%] left-1/2 z-[14] w-[144.8%] max-w-none -translate-x-1/2 opacity-0 will-change-transform"
               />
 
-              {/* Layer C: CLIPPED POCKET SLOT -> Blank Lace Doily rises high upward, NEVER pokes below envelope! */}
+              {/* Layer C: CLIPPED POCKET SLOT -> Blank Lace Doily rises high upward */}
               <div className="pointer-events-none absolute inset-x-0 -top-[340px] bottom-[16.3%] z-20 flex items-end justify-center overflow-hidden">
                 <img
                   ref={blankDoilyRef}
@@ -572,7 +600,7 @@ export default function OpeningEnvelopeStage({
                 />
               </div>
 
-              {/* Layer D: Open Envelope Front Pocket Mask (pixel-aligned: bottom 1.9%, width 144.8%) */}
+              {/* Layer D: Open Envelope Front Pocket Mask */}
               <img
                 ref={openPocketRef}
                 src={ASSETS.envelopeOpenImg}
@@ -598,7 +626,7 @@ export default function OpeningEnvelopeStage({
                 className="relative z-[32] w-full drop-shadow-[0_18px_28px_rgba(0,0,0,0.68)] transition-transform duration-500 group-hover:scale-[1.015]"
               />
 
-              {/* Layer F: Closed Envelope Top V-Flap (seamless scaleY fold upward from exact crease 16.6%) */}
+              {/* Layer F: Closed Envelope Top V-Flap */}
               <img
                 ref={closedFlapRef}
                 src={ASSETS.envelopeClosedImg}
@@ -629,10 +657,10 @@ export default function OpeningEnvelopeStage({
             </div>
           </div>
 
-          {/* Footer Prompt & Guest Name */}
+          {/* Footer Prompt & Guest Name (starts opacity-0 -> glides up smoothly on first load) */}
           <footer
             ref={footerRef}
-            className="absolute inset-x-0 bottom-[max(22px,env(safe-area-inset-bottom))] sm:bottom-[5%] z-30 flex flex-col items-center px-5 pb-1"
+            className="absolute inset-x-0 bottom-[max(22px,env(safe-area-inset-bottom))] sm:bottom-[5%] z-30 flex flex-col items-center px-5 pb-1 opacity-0 will-change-transform"
           >
             <button
               type="button"
@@ -659,7 +687,7 @@ export default function OpeningEnvelopeStage({
         <div
           ref={ivoryVeilRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-50 bg-[#F7F3EC] opacity-0 will-change-[opacity]"
+          className="pointer-events-none absolute inset-x-0 top-0 z-50 h-dvh lg:h-[100cqh] bg-[#F7F3EC] opacity-0 will-change-[opacity]"
         />
       )}
     </section>
