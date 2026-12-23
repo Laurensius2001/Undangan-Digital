@@ -34,7 +34,7 @@ export default function EventSection() {
   const [akad, resepsi] = WEDDING_DATA.events
 
   return (
-    <section id="acara" className="relative px-5 py-12 text-center">
+    <section id="acara" className="relative overflow-x-hidden px-5 py-12 text-center">
       {/* Classical Estate Architectural Illustration (transparent, no box background) */}
       <SectionReveal className="mx-auto max-w-[335px]">
         <img
@@ -54,27 +54,27 @@ export default function EventSection() {
           {WEDDING_DATA.monthLabel}
         </p>
 
-        <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-y border-[#C2A88C]/30 py-4">
-          <div className="text-right pr-1">
-            <p className="font-script text-[22px] leading-tight text-[#F7F3EC]">
+        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 sm:gap-3 border-y border-[#C2A88C]/30 py-4">
+          <div className="min-w-0 text-right pr-0.5 sm:pr-1">
+            <p className="font-script text-[20px] sm:text-[22px] leading-tight text-[#F7F3EC]">
               {akad.title}
             </p>
-            <p className="mt-0.5 font-serif text-[11px] leading-snug text-[#E7D5C0]/80">
+            <p className="mt-0.5 font-serif text-[10.5px] sm:text-[11px] leading-snug text-[#E7D5C0]/80">
               {akad.timeShort}
             </p>
           </div>
 
-          <div className="border-x border-[#C2A88C]/30 px-4">
-            <span className="font-display text-[46px] font-semibold leading-none text-[#F7F3EC]">
+          <div className="border-x border-[#C2A88C]/30 px-3 sm:px-4">
+            <span className="font-display text-[40px] sm:text-[46px] font-semibold leading-none text-[#F7F3EC]">
               {WEDDING_DATA.dayNumber}
             </span>
           </div>
 
-          <div className="text-left pl-1">
-            <p className="font-script text-[22px] leading-tight text-[#F7F3EC]">
+          <div className="min-w-0 text-left pl-0.5 sm:pl-1">
+            <p className="font-script text-[20px] sm:text-[22px] leading-tight text-[#F7F3EC]">
               {resepsi.title}
             </p>
-            <p className="mt-0.5 font-serif text-[11px] leading-snug text-[#E7D5C0]/80">
+            <p className="mt-0.5 font-serif text-[10.5px] sm:text-[11px] leading-snug text-[#E7D5C0]/80">
               {resepsi.timeShort}
             </p>
           </div>

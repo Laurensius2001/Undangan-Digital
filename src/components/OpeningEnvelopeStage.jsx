@@ -361,7 +361,7 @@ export default function OpeningEnvelopeStage({
         {/* Section 1 Show-In Assembly (compact-friendly so even iPhone Safari fits 1 screen cleanly) */}
         <div
           ref={showInGroupRef}
-          className="relative z-10 flex h-[485px] sm:h-[545px] w-full max-w-[340px] flex-col items-center justify-end will-change-transform"
+          className="relative z-10 mx-auto flex h-[485px] sm:h-[545px] w-full max-w-[340px] flex-col items-center justify-end will-change-transform"
         >
           {/* Open Envelope Back */}
           <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 w-[520px] sm:w-[560px] max-w-[162%] sm:max-w-[165%] -translate-x-1/2">

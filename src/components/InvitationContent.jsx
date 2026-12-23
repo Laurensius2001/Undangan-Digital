@@ -35,7 +35,7 @@ export default function InvitationContent({
 
   return (
     <div
-      className="relative flex min-h-full flex-1 flex-col w-full text-[#F7F3EC]"
+      className="relative flex min-h-full w-full max-w-full flex-1 flex-col overflow-x-hidden text-[#F7F3EC]"
       style={{
         backgroundColor: '#2A0810',
         backgroundImage: `linear-gradient(180deg, rgba(26,4,9,0.22) 0%, rgba(26,4,9,0.14) 50%, rgba(20,3,7,0.38) 100%), url(${ASSETS.velvetTextureBg})`,
