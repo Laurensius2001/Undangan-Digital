@@ -295,14 +295,18 @@ export default function OpeningEnvelopeStage({
     <section
       ref={rootRef}
       id="hero"
-      className="relative flex min-h-dvh lg:min-h-[100cqh] w-full flex-col items-center justify-center overflow-hidden px-4 pt-8 pb-8 text-center select-none"
+      className={`relative flex w-full flex-col items-center justify-center overflow-hidden px-4 text-center select-none ${
+        showCoverLayer
+          ? 'h-dvh max-h-dvh lg:h-[100cqh] lg:max-h-[100cqh]'
+          : 'min-h-dvh lg:min-h-[100cqh] pt-8 pb-8'
+      }`}
     >
       {/* ==================== UNDERNEATH: SECTION 1 (OPEN ENVELOPE + DOILY VERSE + MUSIC PLAYER) ==================== */}
       <div
         ref={openedContainerRef}
-        className={`relative flex w-full flex-col items-center justify-center ${
-          isClosed ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
+        className={`flex w-full flex-col items-center justify-center ${
+          showCoverLayer ? 'absolute inset-0 px-4' : 'relative'
+        } ${isClosed ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       >
         {/* Top-Left Burgundy Floral Spray */}
         <img
@@ -500,15 +504,15 @@ export default function OpeningEnvelopeStage({
           {/* Header */}
           <header
             ref={headerRef}
-            className="pointer-events-none absolute inset-x-0 top-[9%] z-30 flex flex-col items-center px-5"
+            className="pointer-events-none absolute inset-x-0 top-[6.5%] sm:top-[8.5%] z-30 flex flex-col items-center px-5"
           >
-            <p className="font-script text-[35px] leading-none text-[#F7F3EC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
+            <p className="font-script text-[32px] sm:text-[35px] leading-none text-[#F7F3EC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
               We&apos;re
             </p>
-            <p className="mt-1.5 font-serif text-[13px] font-medium uppercase tracking-[0.34em] text-[#F7F3EC]/92 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
+            <p className="mt-1 font-serif text-[12px] sm:text-[13px] font-medium uppercase tracking-[0.34em] text-[#F7F3EC]/92 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
               Getting Married
             </p>
-            <h1 className="mt-2 font-script text-[44px] leading-tight text-[#F7F3EC] drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
+            <h1 className="mt-1.5 font-script text-[40px] sm:text-[44px] leading-tight text-[#F7F3EC] drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
               {WEDDING_DATA.groom.nickName}{' '}
               <span className="text-[#C2A88C]">&amp;</span>{' '}
               {WEDDING_DATA.bride.nickName}
@@ -516,7 +520,7 @@ export default function OpeningEnvelopeStage({
           </header>
 
           {/* CAMERA GROUP: Lowers -> Seamless Flap Fold -> Blank Doily Slides High Out -> Zooms INTO Ivory Center */}
-          <div className="absolute top-[52%] left-1/2 z-20 w-[92%] max-w-[345px] -translate-x-1/2 -translate-y-1/2">
+          <div className="absolute top-[50%] left-1/2 z-20 w-[88%] max-w-[335px] -translate-x-1/2 -translate-y-1/2">
             <div
               ref={cameraGroupRef}
               onClick={isClosed ? onStartOpen : undefined}
@@ -628,21 +632,21 @@ export default function OpeningEnvelopeStage({
           {/* Footer Prompt & Guest Name */}
           <footer
             ref={footerRef}
-            className="absolute inset-x-0 bottom-[5%] z-30 flex flex-col items-center px-5"
+            className="absolute inset-x-0 bottom-[max(22px,env(safe-area-inset-bottom))] sm:bottom-[5%] z-30 flex flex-col items-center px-5 pb-1"
           >
             <button
               type="button"
               onClick={isClosed ? onStartOpen : undefined}
-              className="cursor-pointer font-serif text-[11px] font-medium uppercase tracking-[0.3em] text-[#F7F3EC]/90 transition hover:text-[#C2A88C]"
+              className="cursor-pointer font-serif text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.28em] text-[#F7F3EC]/90 transition hover:text-[#C2A88C]"
             >
               Ketuk Amplop Untuk Membuka
             </button>
 
-            <div className="mt-4 flex flex-col items-center">
-              <p className="font-serif text-[13px] text-[#F7F3EC]/78">
+            <div className="mt-3 sm:mt-4 flex flex-col items-center">
+              <p className="font-serif text-[12.5px] sm:text-[13px] text-[#F7F3EC]/78">
                 Kepada Yth. Bapak/Ibu/Saudara/i
               </p>
-              <p className="mt-0.5 font-script text-[32px] leading-tight text-[#F7F3EC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+              <p className="mt-0.5 font-script text-[29px] sm:text-[32px] leading-[1.18] text-[#F7F3EC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
                 {guestName}
               </p>
             </div>

@@ -1,12 +1,12 @@
-import velvetCoverBg from '../assets/web/velvet-cover.jpg'
-import velvetTextureBg from '../assets/web/velvet-texture.jpg'
-import envelopeClosedImg from '../assets/web/envelope-closed.png'
-import envelopeOpenImg from '../assets/web/envelope-open.png'
-import waxSealImg from '../assets/web/wax-seal.png'
-import floralCascadeImg from '../assets/web/floral-cascade.png'
-import venueIllustrationImg from '../assets/web/venue-illustration.png'
-import ovalGoldFrameImg from '../assets/web/oval-gold-frame.png'
-import laceDoilyImg from '../assets/web/lace-doily.png'
+import velvetCoverBg from '../assets/web/velvet-cover.webp'
+import velvetTextureBg from '../assets/web/velvet-texture.webp'
+import envelopeClosedImg from '../assets/web/envelope-closed.webp'
+import envelopeOpenImg from '../assets/web/envelope-open.webp'
+import waxSealImg from '../assets/web/wax-seal.webp'
+import floralCascadeImg from '../assets/web/floral-cascade.webp'
+import venueIllustrationImg from '../assets/web/venue-illustration.webp'
+import ovalGoldFrameImg from '../assets/web/oval-gold-frame.webp'
+import laceDoilyImg from '../assets/web/lace-doily.webp'
 
 export const ASSETS = {
   velvetCoverBg,
